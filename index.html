@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>前撮りカットリスト</title>
+<style>
+  :root {
+    --ivory: #FAF8F5;
+    --warm-white: #FFF9F2;
+    --sand: #E8DDD3;
+    --taupe: #B5A99A;
+    --warm-gray: #8A7E74;
+    --dark-brown: #4A3F35;
+    --sage: #A8B5A0;
+    --sage-light: #D4DED0;
+    --rose: #D4A0A0;
+    --rose-light: #F0DCDC;
+    --gold: #C9A96E;
+    --gold-light: #EDE0C8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "游明朝体", serif;
+    background: var(--ivory);
+    color: var(--dark-brown);
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--warm-white), var(--gold-light));
+    text-align: center;
+    padding: 28px 16px 20px;
+    border-bottom: 1px solid var(--sand);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 4px;
+    color: var(--dark-brown);
+  }
+
+  header .subtitle {
+    font-size: 11px;
+    color: var(--warm-gray);
+    margin-top: 4px;
+    letter-spacing: 2px;
+  }
+
+  .hero-banner {
+    position: relative;
+    width: 100%;
+    height: 180px;
+    overflow: hidden;
+  }
+
+  .hero-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.6s ease;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(250,248,245,0.1) 0%,
+      rgba(250,248,245,0) 30%,
+      rgba(250,248,245,0) 70%,
+      rgba(250,248,245,0.6) 100%
+    );
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 16px;
+  }
+
+  .hero-location {
+    font-size: 13px;
+    color: var(--dark-brown);
+    letter-spacing: 3px;
+    text-shadow: 0 1px 8px rgba(255,255,255,0.8);
+    font-weight: 400;
+  }
+
+  .section-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0 4px;
+    opacity: 0.3;
+  }
+
+  .section-divider svg {
+    width: 80px;
+    height: 16px;
+  }
+
+  .footer-decoration {
+    text-align: center;
+    padding: 32px 16px 20px;
+    opacity: 0.35;
+  }
+
+  .footer-decoration svg {
+    width: 120px;
+    height: 40px;
+  }
+
+  .footer-quote {
+    text-align: center;
+    padding: 0 16px 40px;
+    font-size: 12px;
+    color: var(--taupe);
+    letter-spacing: 2px;
+    line-height: 1.8;
+  }
+
+  .progress-bar-container {
+    margin: 12px auto 0;
+    max-width: 280px;
+  }
+
+  .progress-bar-bg {
+    height: 4px;
+    background: var(--sand);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--rose));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    font-size: 11px;
+    color: var(--warm-gray);
+    margin-top: 4px;
+    font-family: -apple-system, sans-serif;
+  }
+
+  .tab-bar {
+    display: flex;
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--sand);
+    position: sticky;
+    top: 88px;
+    z-index: 99;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--taupe);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.3s;
+    letter-spacing: 1px;
+  }
+
+  .tab-btn.active {
+    color: var(--dark-brown);
+  }
+
+  .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 20%;
+    width: 60%;
+    height: 2px;
+    background: var(--gold);
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--ivory);
+    border-bottom: 1px solid var(--sand);
+  }
+
+  .filter-btn {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border: 1px solid var(--sand);
+    border-radius: 20px;
+    background: var(--warm-white);
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--warm-gray);
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+
+  .filter-btn.active {
+    background: var(--dark-brown);
+    color: var(--warm-white);
+    border-color: var(--dark-brown);
+  }
+
+  .section-title {
+    padding: 16px 16px 8px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--warm-gray);
+    letter-spacing: 2px;
+    border-bottom: 1px solid var(--sand);
+    background: var(--ivory);
+  }
+
+  .shot-card {
+    background: var(--warm-white);
+    margin: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--sand);
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .shot-card.checked {
+    opacity: 0.55;
+    border-color: var(--sage-light);
+  }
+
+  .shot-card.checked .shot-header {
+    background: var(--sage-light);
+  }
+
+  .shot-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    gap: 12px;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: background 0.3s;
+  }
+
+  .shot-header:active {
+    background: var(--sand);
+  }
+
+  .checkbox-custom {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--taupe);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+  }
+
+  .shot-card.checked .checkbox-custom {
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+
+  .checkbox-custom svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .shot-card.checked .checkbox-custom svg {
+    opacity: 1;
+  }
+
+  .shot-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .shot-title {
+    font-size: 14px;
+    color: var(--dark-brown);
+    line-height: 1.4;
+  }
+
+  .shot-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+    flex-wrap: wrap;
+  }
+
+  .shot-id {
+    font-family: -apple-system, sans-serif;
+    font-size: 10px;
+    color: var(--taupe);
+    letter-spacing: 0.5px;
+  }
+
+  .badge {
+    font-family: -apple-system, sans-serif;
+    font-size: 10px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-required {
+    background: var(--rose-light);
+    color: #9A6060;
+  }
+
+  .badge-recommended {
+    background: var(--gold-light);
+    color: #8A7040;
+  }
+
+  .badge-optional {
+    background: var(--sage-light);
+    color: #5A7050;
+  }
+
+  .badge-video {
+    background: #E0E8F0;
+    color: #506080;
+  }
+
+  .badge-photo {
+    background: #F0E0F0;
+    color: #705070;
+  }
+
+  .badge-fps {
+    background: #F0F0E0;
+    color: #707050;
+  }
+
+  .expand-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--taupe);
+    transition: transform 0.3s;
+  }
+
+  .expand-btn.open {
+    transform: rotate(180deg);
+  }
+
+  .shot-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+  }
+
+  .shot-detail.open {
+    max-height: 300px;
+  }
+
+  .shot-detail-inner {
+    padding: 0 14px 14px 50px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--warm-gray);
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 4px;
+    padding: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .stat-item {
+    font-family: -apple-system, sans-serif;
+    font-size: 11px;
+    padding: 4px 10px;
+    background: var(--warm-white);
+    border: 1px solid var(--sand);
+    border-radius: 16px;
+    color: var(--warm-gray);
+  }
+
+  .stat-item span {
+    color: var(--dark-brown);
+    font-weight: 600;
+  }
+
+  .reset-area {
+    padding: 24px 16px 40px;
+    text-align: center;
+  }
+
+  .reset-btn {
+    padding: 10px 28px;
+    border: 1px solid var(--rose);
+    border-radius: 24px;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--rose);
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+  }
+
+  .reset-btn:active {
+    background: var(--rose-light);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--taupe);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--dark-brown);
+    color: var(--warm-white);
+    padding: 10px 24px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-family: -apple-system, sans-serif;
+    opacity: 0;
+    transition: all 0.4s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  @media (min-width: 600px) {
+    .shots-container { max-width: 540px; margin: 0 auto; }
+    header h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>前撮りカットリスト</h1>
+  <div class="subtitle">PRE-WEDDING SHOT CHECKLIST</div>
+  <div class="progress-bar-container">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText">0 / 111 完了</div>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="myomotoji">妙本寺・和装</button>
+  <button class="tab-btn" data-tab="miyakojima">宮古島・洋装</button>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" data-filter="all">すべて</button>
+  <button class="filter-btn" data-filter="unchecked">未撮影</button>
+  <button class="filter-btn" data-filter="required">必須</button>
+  <button class="filter-btn" data-filter="recommended">推奨</button>
+  <button class="filter-btn" data-filter="optional">あれば</button>
+  <button class="filter-btn" data-filter="video">動画</button>
+  <button class="filter-btn" data-filter="photo">写真</button>
+</div>
+
+<div class="hero-banner" id="heroBanner">
+  <img id="heroImg" src="https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=800&q=80&auto=format&fit=crop" alt="">
+  <div class="hero-overlay">
+    <span class="hero-location" id="heroLabel">MYOMOTOJI — KAMAKURA</span>
+  </div>
+</div>
+
+<div class="shots-container" id="shotsContainer"></div>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<div class="reset-area">
+  <button class="reset-btn" id="resetBtn">チェックをすべてリセット</button>
+</div>
+
+<div class="footer-decoration">
+  <svg viewBox="0 0 120 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M60 8 C45 8, 30 20, 15 20 C8 20, 2 16, 2 16" stroke="#C9A96E" stroke-width="1" fill="none"/>
+    <path d="M60 8 C75 8, 90 20, 105 20 C112 20, 118 16, 118 16" stroke="#C9A96E" stroke-width="1" fill="none"/>
+    <circle cx="60" cy="6" r="2" fill="#C9A96E"/>
+    <path d="M55 20 C55 14, 60 10, 60 10 C60 10, 65 14, 65 20 C65 26, 60 30, 60 30 C60 30, 55 26, 55 20Z" stroke="#D4A0A0" stroke-width="0.8" fill="none"/>
+    <path d="M52 22 C52 16, 58 11, 58 11" stroke="#A8B5A0" stroke-width="0.6" fill="none"/>
+    <path d="M68 22 C68 16, 62 11, 62 11" stroke="#A8B5A0" stroke-width="0.6" fill="none"/>
+  </svg>
+</div>
+<div class="footer-quote">with love</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// --- データ定義 ---
+const SHOTS = [
+  // === 妙本寺 動画 ===
+  // パート1: 山門・参道
+  {id:"V-M01",tab:"myomotoji",type:"video",section:"山門・参道",priority:"required",fps:"24",title:"山門の全景（エスタブリッシング）",desc:"三脚固定のワイドショット。山門全体が画面に収まるよう引きで撮影。朝の柔らかい光が理想。人物なし、ロケーションの雰囲気を伝える導入カット。"},
+  {id:"V-M02",tab:"myomotoji",type:"video",section:"山門・参道",priority:"required",fps:"24",title:"山門をくぐる二人（正面）",desc:"山門の内側から外に向かってカメラを構え、二人が門をくぐって歩いてくる姿を正面から撮影。歩くペースはゆっくり、自然な会話をしながら。"},
+  {id:"V-M03",tab:"myomotoji",type:"video",section:"山門・参道",priority:"recommended",fps:"60",title:"山門をくぐる二人（横アングル）",desc:"山門の真横に立ち、二人が通過する横顔を撮影。スローモーション用。衣装の裾の動きが美しく映る角度で。"},
+  {id:"V-M04",tab:"myomotoji",type:"video",section:"山門・参道",priority:"optional",fps:"24",title:"山門をくぐる二人（後ろから追い）",desc:"二人の後ろ姿を追いかけるように撮影。門をくぐった先の緑が広がる瞬間を捉える。ジンバルがあると滑らか。"},
+  {id:"V-M05",tab:"myomotoji",type:"video",section:"山門・参道",priority:"required",fps:"24",title:"参道の奥行きショット",desc:"参道の端からワイドで撮影。二人は奥に小さく配置し、参道の長さ・木々のトンネル感を強調。三脚固定推奨。"},
+  {id:"V-M06",tab:"myomotoji",type:"video",section:"山門・参道",priority:"required",fps:"24",title:"参道を歩く二人（後ろ姿）",desc:"カメラの前を通り過ぎた二人の後ろ姿を、手をつないで歩く様子でミドルショット。二人の間の空気感を大切に。"},
+  {id:"V-M07",tab:"myomotoji",type:"video",section:"山門・参道",priority:"recommended",fps:"60",title:"参道を歩く二人（正面から引き）",desc:"正面から二人が歩いてくる姿をスロー用に撮影。カメラはゆっくり後退するか三脚固定。笑顔で話しかけ合う自然な表情。"},
+  {id:"V-M08",tab:"myomotoji",type:"video",section:"山門・参道",priority:"required",fps:"60",title:"木漏れ日のインサート",desc:"参道の木々の隙間から差し込む光を見上げるように撮影。葉が風に揺れてキラキラする瞬間を狙う。スローで幻想的に。"},
+  {id:"V-M09",tab:"myomotoji",type:"video",section:"山門・参道",priority:"recommended",fps:"24",title:"足元（草履）のクローズアップ",desc:"石畳を歩く草履・下駄をローアングルで撮影。砂利を踏む動きが見えるくらい寄る。環境音（砂利の音）も同時に収録。"},
+  {id:"V-M10",tab:"myomotoji",type:"video",section:"山門・参道",priority:"optional",fps:"24",title:"参道の石畳の質感インサート",desc:"苔むした石畳・敷石の質感を三脚固定のクローズアップで。人物なし、ロケーションの雰囲気を伝えるインサート素材。"},
+
+  // パート2: 本堂前
+  {id:"V-M11",tab:"myomotoji",type:"video",section:"本堂前",priority:"required",fps:"24",title:"本堂を背景に二人の全身",desc:"本堂の正面をバックに、二人の全身が入るワイドショット。衣装全体が見える構図。三脚固定で安定感を出す。"},
+  {id:"V-M12",tab:"myomotoji",type:"video",section:"本堂前",priority:"required",fps:"24",title:"向かい合う二人（やや斜め）",desc:"二人が向かい合って立つ姿をミドルショットで斜め45度から撮影。自然な会話をしてもらい、作り笑いではない表情を引き出す。"},
+  {id:"V-M13",tab:"myomotoji",type:"video",section:"本堂前",priority:"required",fps:"24",title:"向かい合って微笑む（寄り）",desc:"バストアップで二人の表情にフォーカス。日陰を利用して柔らかい光で撮影。お互いを見つめ合う優しい表情。"},
+  {id:"V-M14",tab:"myomotoji",type:"video",section:"本堂前",priority:"recommended",fps:"24",title:"手を取り合うクローズアップ",desc:"二人が手を重ねるシーンを手元にフォーカスして撮影。指輪が見えるアングルで。背景は本堂のボケ感。"},
+  {id:"V-M15",tab:"myomotoji",type:"video",section:"本堂前",priority:"recommended",fps:"60",title:"二人で本堂に向かって歩き出す",desc:"後ろ姿で本堂に向かって歩き出す二人をスロー撮影。衣装の揺れ・歩幅の合った歩みが美しいカット。"},
+  {id:"V-M16",tab:"myomotoji",type:"video",section:"本堂前",priority:"optional",fps:"24",title:"本堂の建築ディテール（インサート）",desc:"本堂の彫刻・瓦・柱などのディテールをクローズアップで撮影。和の雰囲気を伝えるインサート素材。"},
+
+  // パート3: 番傘・小物
+  {id:"V-M17",tab:"myomotoji",type:"video",section:"番傘・小物",priority:"required",fps:"24",title:"番傘を差す二人（全身）",desc:"番傘を二人で差している全身ショット。傘の赤と衣装の白のコントラストが映える構図。やや引きのミドルショット。"},
+  {id:"V-M18",tab:"myomotoji",type:"video",section:"番傘・小物",priority:"recommended",fps:"24",title:"番傘越しの二人の顔（内側から）",desc:"傘の内側から二人の顔をバストアップで撮影。傘のフレームが自然なフレーミングになる。親密な雰囲気。"},
+  {id:"V-M19",tab:"myomotoji",type:"video",section:"番傘・小物",priority:"optional",fps:"60",title:"番傘を回す・開く動作",desc:"番傘をゆっくり開く瞬間、または軽く回す動作をスローで撮影。傘の模様が回転する美しいカット。"},
+  {id:"V-M20",tab:"myomotoji",type:"video",section:"番傘・小物",priority:"recommended",fps:"24",title:"扇子を持つ手元",desc:"扇子を持つ新婦の手元をクローズアップ。指先の美しさと小物の質感にフォーカス。"},
+  {id:"V-M21",tab:"myomotoji",type:"video",section:"番傘・小物",priority:"optional",fps:"24",title:"和装小物の並びショット",desc:"草履・扇子・指輪など和装小物を地面や台の上に並べて、真上からまたは斜めから撮影。物撮り的なインサート。"},
+
+  // パート4: 境内の自然
+  {id:"V-M22",tab:"myomotoji",type:"video",section:"境内の自然",priority:"required",fps:"24",title:"石段に座る二人（引き）",desc:"苔の生えた石段に二人が腰掛けるワイドショット。リラックスした自然体の姿。周囲の緑も画面に入れる。"},
+  {id:"V-M23",tab:"myomotoji",type:"video",section:"境内の自然",priority:"recommended",fps:"24",title:"石段に座る二人の会話（寄り）",desc:"石段に座った状態のバストアップ。二人が笑い合う自然な会話シーン。"},
+  {id:"V-M24",tab:"myomotoji",type:"video",section:"境内の自然",priority:"recommended",fps:"120",title:"風で揺れる髪・袖（スーパースロー）",desc:"風が吹いた瞬間の髪や着物の袖の揺れを120fpsで撮影。スーパースローで幻想的な映像に。風を待つ忍耐が必要。"},
+  {id:"V-M25",tab:"myomotoji",type:"video",section:"境内の自然",priority:"recommended",fps:"24",title:"境内の大木と二人のシルエット",desc:"大きな木を背景に逆光で二人のシルエットを撮影。午後遅めの斜光が最適。ドラマチックな雰囲気。"},
+  {id:"V-M26",tab:"myomotoji",type:"video",section:"境内の自然",priority:"required",fps:"60",title:"緑を背景に笑い合うカット",desc:"木々の緑をバックにバストアップ。冗談を言い合ってもらい、自然な笑顔が出た瞬間をスローで撮影。"},
+  {id:"V-M27",tab:"myomotoji",type:"video",section:"境内の自然",priority:"optional",fps:"24",title:"苔・石段のクローズアップ",desc:"苔の生えた石段の表面をマクロ的に撮影。水滴があればなお良い。質感を伝えるインサート素材。"},
+  {id:"V-M28",tab:"myomotoji",type:"video",section:"境内の自然",priority:"optional",fps:"24",title:"境内の花・植物インサート",desc:"季節の花や植物をクローズアップで撮影。ボケ感を活かして柔らかい印象に。彩りを添えるインサート。"},
+  {id:"V-M29",tab:"myomotoji",type:"video",section:"境内の自然",priority:"optional",fps:"24",title:"二人が木の下に立つ全身（光と影）",desc:"大木の下に立つ二人の全身。木漏れ日が衣装に落ちるパターンを活かした構図。"},
+
+  // パート5: クロージング
+  {id:"V-M30",tab:"myomotoji",type:"video",section:"クロージング",priority:"required",fps:"24",title:"参道を戻る後ろ姿",desc:"参道を手をつないで戻る後ろ姿をワイドで撮影。二人が小さくなっていく構図。エンディング用の余韻のあるカット。"},
+  {id:"V-M31",tab:"myomotoji",type:"video",section:"クロージング",priority:"required",fps:"60",title:"振り返って笑顔（カメラ目線）",desc:"歩いていた二人が振り返ってカメラに笑顔を向ける。スロー撮影。ラストカット候補の一つ。"},
+  {id:"V-M32",tab:"myomotoji",type:"video",section:"クロージング",priority:"recommended",fps:"24",title:"山門から出ていく二人（外から）",desc:"山門の外側から、二人が門を出てくる姿を撮影。フレーミングとして山門の枠を使う。"},
+  {id:"V-M33",tab:"myomotoji",type:"video",section:"クロージング",priority:"optional",fps:"60",title:"二人が手を振る（カメラに向かって）",desc:"遠くからカメラに向かって手を振る二人。スロー。明るいエンディング感。"},
+  {id:"V-M34",tab:"myomotoji",type:"video",section:"クロージング",priority:"optional",fps:"24",title:"参道のロングショット（人物なし・余韻）",desc:"二人が去った後の誰もいない参道を三脚固定で10秒ほど撮影。余韻・アウトロ用のインサート。"},
+
+  // === 妙本寺 写真 ===
+  {id:"P-M01",tab:"myomotoji",type:"photo",section:"写真",priority:"required",title:"山門前の全身ポートレート",desc:"山門を背景に二人の全身を正面から。衣装全体が見える構図。縦位置・横位置の両方。"},
+  {id:"P-M02",tab:"myomotoji",type:"photo",section:"写真",priority:"required",title:"参道を歩く二人（横から）",desc:"参道の奥行きを活かし、横から二人を撮影。自然に歩く動きのある写真。"},
+  {id:"P-M03",tab:"myomotoji",type:"photo",section:"写真",priority:"required",title:"本堂前で向かい合う二人",desc:"本堂をバックに向かい合い、微笑む二人。やや引きで本堂の荘厳さも伝える。"},
+  {id:"P-M04",tab:"myomotoji",type:"photo",section:"写真",priority:"required",title:"向かい合いの表情アップ",desc:"二人の顔にフォーカスしたバストアップ。自然な笑顔、目線は相手を見ている。"},
+  {id:"P-M05",tab:"myomotoji",type:"photo",section:"写真",priority:"required",title:"番傘ポートレート",desc:"番傘を差した状態での全身 or バストアップ。傘の赤と衣装のコントラスト。"},
+  {id:"P-M06",tab:"myomotoji",type:"photo",section:"写真",priority:"recommended",title:"番傘の内側からの二人",desc:"傘の内側からのぞくようなアングルで二人の表情を撮影。親密さが伝わる。"},
+  {id:"P-M07",tab:"myomotoji",type:"photo",section:"写真",priority:"required",title:"手を取り合うアップ（指輪）",desc:"手と指輪にフォーカスした写真。背景は自然にボケさせて。"},
+  {id:"P-M08",tab:"myomotoji",type:"photo",section:"写真",priority:"recommended",title:"石段に座るリラックスショット",desc:"苔むした石段に二人が腰掛けた自然体の姿。引きの全身と寄りのバストアップの両方。"},
+  {id:"P-M09",tab:"myomotoji",type:"photo",section:"写真",priority:"required",title:"緑の中の二人（自然光ポートレート）",desc:"木漏れ日の中に立つ二人。柔らかい自然光を活かしたポートレート。"},
+  {id:"P-M10",tab:"myomotoji",type:"photo",section:"写真",priority:"recommended",title:"シルエットショット（逆光）",desc:"午後の逆光を利用した二人のシルエット。ドラマチックな雰囲気。"},
+  {id:"P-M11",tab:"myomotoji",type:"photo",section:"写真",priority:"recommended",title:"振り返り笑顔ショット",desc:"参道を歩く途中で振り返って笑顔。動きのある自然なポートレート。"},
+  {id:"P-M12",tab:"myomotoji",type:"photo",section:"写真",priority:"recommended",title:"扇子・草履などの小物ショット",desc:"和装小物をきれいに並べた物撮り。または手に持っている状態のクローズアップ。"},
+  {id:"P-M13",tab:"myomotoji",type:"photo",section:"写真",priority:"required",title:"カメラ目線の正統派ポートレート",desc:"二人がカメラを見つめる正面からの記念写真的ショット。フォーマルな一枚。"},
+  {id:"P-M14",tab:"myomotoji",type:"photo",section:"写真",priority:"optional",title:"木々を見上げる二人（ローアングル）",desc:"下から見上げるアングルで二人と木々の緑を入れた構図。開放感のある写真。"},
+  {id:"P-M15",tab:"myomotoji",type:"photo",section:"写真",priority:"recommended",title:"新婦のソロポートレート（全身）",desc:"新婦だけの全身ポートレート。衣装が最も美しく見える角度で。"},
+  {id:"P-M16",tab:"myomotoji",type:"photo",section:"写真",priority:"optional",title:"新郎のソロポートレート（全身）",desc:"新郎だけの全身ポートレート。凛とした和装の姿。"},
+  {id:"P-M17",tab:"myomotoji",type:"photo",section:"写真",priority:"optional",title:"二人の後ろ姿（山門フレーム）",desc:"山門の枠の中に二人の後ろ姿を収めた構図。額縁効果を活かす。"},
+
+  // === 宮古島 動画 ===
+  // パート1: ビーチ全景
+  {id:"V-B01",tab:"miyakojima",type:"video",section:"ビーチ全景・到着",priority:"required",fps:"24",title:"ビーチ全景（エスタブリッシング）",desc:"三脚固定のワイドショット。海と空、砂浜の広がりを最大限に見せる。人物なし。ロケーションの美しさを伝える導入カット。"},
+  {id:"V-B02",tab:"miyakojima",type:"video",section:"ビーチ全景・到着",priority:"recommended",fps:"24",title:"ビーチに到着する二人（引き）",desc:"駐車場やビーチ入口から砂浜に向かって歩いてくる二人の全身をワイドで。ドレスの白と海の青のコントラスト。"},
+  {id:"V-B03",tab:"miyakojima",type:"video",section:"ビーチ全景・到着",priority:"required",fps:"60",title:"波打ち際を歩く二人（横から）",desc:"波打ち際を裸足で歩く二人を横から追いかけるように撮影。スロー用。波が足元に寄せては引く動きも入れる。"},
+  {id:"V-B04",tab:"miyakojima",type:"video",section:"ビーチ全景・到着",priority:"required",fps:"24",title:"波打ち際を歩く二人（正面）",desc:"手をつないで笑顔で正面から歩いてくる二人をミドルショット。カメラはゆっくり後退。"},
+  {id:"V-B05",tab:"miyakojima",type:"video",section:"ビーチ全景・到着",priority:"recommended",fps:"24",title:"波打ち際を歩く二人（後ろから）",desc:"二人の後ろ姿で波打ち際を歩くショット。水平線に向かって歩いていく構図。"},
+  {id:"V-B06",tab:"miyakojima",type:"video",section:"ビーチ全景・到着",priority:"recommended",fps:"24",title:"砂浜の足跡クローズアップ",desc:"二人が歩いた後の砂浜の足跡をクローズアップで撮影。ローアングルで波が足跡を消していく様子まで撮れるとベスト。"},
+  {id:"V-B07",tab:"miyakojima",type:"video",section:"ビーチ全景・到着",priority:"recommended",fps:"120",title:"波のクローズアップ（足元）",desc:"足元に打ち寄せる波をスーパースロー（120fps）で撮影。水しぶきの一粒一粒が見えるように。"},
+  {id:"V-B08",tab:"miyakojima",type:"video",section:"ビーチ全景・到着",priority:"required",fps:"60",title:"ドレスの裾と波",desc:"ドレスの裾に波が触れる瞬間をスロー撮影。ドレスの白と透明な波が重なる美しいカット。ローアングル。"},
+  {id:"V-B09",tab:"miyakojima",type:"video",section:"ビーチ全景・到着",priority:"required",fps:"24",title:"二人が海を見つめる（後ろ姿）",desc:"二人並んで水平線を眺める後ろ姿をワイド。肩が触れ合う程度の距離感。静かで落ち着いたカット。10秒以上。"},
+  {id:"V-B10",tab:"miyakojima",type:"video",section:"ビーチ全景・到着",priority:"optional",fps:"60",title:"波の引き俯瞰ショット",desc:"真上に近い角度から波が砂浜に寄せる様子を撮影。ドローンがあれば最高だが、高い位置からでもOK。"},
+
+  // パート2: 親密なカット
+  {id:"V-B11",tab:"miyakojima",type:"video",section:"親密なカット",priority:"required",fps:"24",title:"額を合わせる二人",desc:"二人がおでこを合わせて目を閉じるクローズアップ。自然光を横から当て、輪郭が光るように。静かで親密な瞬間。"},
+  {id:"V-B12",tab:"miyakojima",type:"video",section:"親密なカット",priority:"required",fps:"24",title:"手をつなぐクローズアップ（指輪）",desc:"つないだ手にフォーカスし、指輪が見えるアングルで。背景は海のボケ感。マクロ寄りで質感を重視。"},
+  {id:"V-B13",tab:"miyakojima",type:"video",section:"親密なカット",priority:"recommended",fps:"120",title:"ベールがなびく（風を活かす）",desc:"風でベールが大きくなびく瞬間を120fpsで撮影。風が強い時がチャンス。新婦の横顔とベールの動きを一画面に。"},
+  {id:"V-B14",tab:"miyakojima",type:"video",section:"親密なカット",priority:"recommended",fps:"60",title:"髪が風になびく新婦のアップ",desc:"横顔または斜め後ろから、髪が風になびく新婦をスローで。海を背景にしたシルエット寄りの構図も。"},
+  {id:"V-B15",tab:"miyakojima",type:"video",section:"親密なカット",priority:"required",fps:"60",title:"二人が笑い合うカット（自然体）",desc:"バストアップで二人が自然に笑い合う瞬間をスロー撮影。冗談を言い合ってもらい、作り笑いではない表情を引き出す。"},
+  {id:"V-B16",tab:"miyakojima",type:"video",section:"親密なカット",priority:"recommended",fps:"24",title:"ブーケを持つ手元",desc:"ブーケを持つ新婦の手元のクローズアップ。ブーケの花の色と海の青のコントラストを意識。"},
+  {id:"V-B17",tab:"miyakojima",type:"video",section:"親密なカット",priority:"optional",fps:"24",title:"二人の横顔（並んで海を見る）",desc:"真横から二人の横顔を並べてバストアップ。海風を感じている穏やかな表情。"},
+  {id:"V-B18",tab:"miyakojima",type:"video",section:"親密なカット",priority:"recommended",fps:"24",title:"新婦のソロショット（全身）",desc:"ドレス姿の新婦の全身をミドルショットで。風でドレスが揺れている状態がベスト。海を背景に。"},
+
+  // パート3: アクティブ
+  {id:"V-B19",tab:"miyakojima",type:"video",section:"アクティブ・遊び",priority:"required",fps:"120",title:"海に走り込む二人",desc:"手をつないで波打ち際に走り込む二人を120fpsで撮影。水しぶきが上がる瞬間をスーパースロー。"},
+  {id:"V-B20",tab:"miyakojima",type:"video",section:"アクティブ・遊び",priority:"recommended",fps:"60",title:"水を掛け合ってはしゃぐ",desc:"浅瀬で水を掛け合って笑い合うシーン。笑顔が最も大切。カメラは水がかからない距離から望遠気味で。"},
+  {id:"V-B21",tab:"miyakojima",type:"video",section:"アクティブ・遊び",priority:"recommended",fps:"60",title:"新郎が新婦を抱き上げる",desc:"海を背景に新郎が新婦を抱き上げるショット。スロー撮影。複数テイク撮って自然なものを選ぶ。"},
+  {id:"V-B22",tab:"miyakojima",type:"video",section:"アクティブ・遊び",priority:"optional",fps:"120",title:"新郎が新婦を抱き上げる（回転）",desc:"抱き上げた状態で回転する動きをスーパースローで。ドレスの裾がふわっと広がる瞬間を狙う。"},
+  {id:"V-B23",tab:"miyakojima",type:"video",section:"アクティブ・遊び",priority:"recommended",fps:"24",title:"砂浜に座るリラックスカット",desc:"波打ち際に二人で座ってリラックスした姿。ワイドで海の広がりも見せる。自然体の二人。"},
+  {id:"V-B24",tab:"miyakojima",type:"video",section:"アクティブ・遊び",priority:"optional",fps:"24",title:"砂浜に文字・ハートを書く",desc:"砂浜に指で文字やハートを書くシーンをクローズアップ。二人の手元にフォーカス。遊び心のあるカット。"},
+  {id:"V-B25",tab:"miyakojima",type:"video",section:"アクティブ・遊び",priority:"optional",fps:"120",title:"波際を走る新婦（ソロ）",desc:"新婦が一人で波打ち際を走る姿をスーパースローで。ドレスと水しぶきの躍動感。"},
+  {id:"V-B26",tab:"miyakojima",type:"video",section:"アクティブ・遊び",priority:"optional",fps:"120",title:"二人でジャンプ",desc:"砂浜で二人が同時にジャンプする瞬間を120fpsで。空中で止まったような浮遊感。複数テイク推奨。"},
+
+  // パート4: ゴールデンアワー
+  {id:"V-B27",tab:"miyakojima",type:"video",section:"ゴールデンアワー",priority:"recommended",fps:"24",title:"サンセット全景（タイムラプス用）",desc:"三脚固定で日が沈む方向をワイドで撮影。雲の動き・空の色の変化が伝わるよう長めに（30秒以上）。人物なし。"},
+  {id:"V-B28",tab:"miyakojima",type:"video",section:"ゴールデンアワー",priority:"required",fps:"24",title:"夕陽を背景に二人のシルエット",desc:"夕陽に向かって立つ二人のシルエットをワイドで。逆光で輪郭だけが光る構図。最もドラマチックなカット。"},
+  {id:"V-B29",tab:"miyakojima",type:"video",section:"ゴールデンアワー",priority:"required",fps:"24",title:"シルエットで手をつなぐ",desc:"シルエット状態で手をつなぐ二人をミドルショット。つないだ手の形がはっきり見える角度で。ゴールデンアワーの光。"},
+  {id:"V-B30",tab:"miyakojima",type:"video",section:"ゴールデンアワー",priority:"required",fps:"24",title:"夕陽に照らされる横顔",desc:"オレンジ色の夕陽に照らされた二人の横顔をバストアップで。肌に落ちるオレンジの光が美しいカット。"},
+  {id:"V-B31",tab:"miyakojima",type:"video",section:"ゴールデンアワー",priority:"recommended",fps:"60",title:"夕陽の海面反射",desc:"海面に反射する夕陽のキラキラをクローズアップでスロー撮影。光の粒がゆっくり動く幻想的なインサート。"},
+  {id:"V-B32",tab:"miyakojima",type:"video",section:"ゴールデンアワー",priority:"required",fps:"24",title:"サンセットの中を歩く二人（引き）",desc:"夕焼けの中を歩く二人をワイドショットで遠くから撮影。二人が小さく、空と海が大きい構図。ラストカット候補。"},
+  {id:"V-B33",tab:"miyakojima",type:"video",section:"ゴールデンアワー",priority:"recommended",fps:"24",title:"夕陽が沈む瞬間",desc:"水平線に沈む太陽のクローズアップ。太陽が半分〜完全に沈むまでを撮影。エンディング用の余韻素材。"},
+  {id:"V-B34",tab:"miyakojima",type:"video",section:"ゴールデンアワー",priority:"recommended",fps:"24",title:"マジックアワーの二人（残照）",desc:"日没直後の紫〜ピンクの空の下での二人。日没後10〜20分の最も空が美しい時間帯。"},
+  {id:"V-B35",tab:"miyakojima",type:"video",section:"ゴールデンアワー",priority:"optional",fps:"24",title:"夕陽を指差す・見つめる二人",desc:"二人が夕陽を一緒に見つめている、または指差しているカット。共有体験の温かさ。"},
+  {id:"V-B36",tab:"miyakojima",type:"video",section:"ゴールデンアワー",priority:"optional",fps:"24",title:"シルエットでキスまたは額合わせ",desc:"夕陽バックのシルエットで額を合わせる構図。完全な逆光で人物は黒い影に。ロマンチックなカット。"},
+
+  // パート5: ロケーション別
+  {id:"V-B37",tab:"miyakojima",type:"video",section:"ロケーション別・予備",priority:"optional",fps:"24",title:"来間大橋を背景に二人",desc:"来間大橋が見える位置から橋をバックに二人をワイドショットで。宮古島らしいロケーション。"},
+  {id:"V-B38",tab:"miyakojima",type:"video",section:"ロケーション別・予備",priority:"optional",fps:"24",title:"サトウキビ畑のあぜ道",desc:"サトウキビ畑の間の道を二人で歩くミドルショット。宮古島の日常風景との対比。"},
+  {id:"V-B39",tab:"miyakojima",type:"video",section:"ロケーション別・予備",priority:"optional",fps:"60",title:"透明な海の水中ショット",desc:"水中カメラまたは防水ケースで足元の水中を撮影。透明度の高い宮古島の海を活かす。"},
+  {id:"V-B40",tab:"miyakojima",type:"video",section:"ロケーション別・予備",priority:"optional",fps:"24",title:"ドレスのディテールショット",desc:"ドレスのレース・ビーズなどのディテールを超クローズアップで。風で揺れている状態。"},
+  {id:"V-B41",tab:"miyakojima",type:"video",section:"ロケーション別・予備",priority:"optional",fps:"24",title:"空と雲のインサート",desc:"宮古島の青空と白い雲を見上げるショット。三脚固定で10秒以上。インサート素材。"},
+
+  // === 宮古島 写真 ===
+  {id:"P-B01",tab:"miyakojima",type:"photo",section:"写真",priority:"required",title:"ビーチ全景と二人の全身",desc:"海と砂浜を大きく入れたワイドショットの中に二人の全身を配置。ドレスの白と海の青のコントラスト。"},
+  {id:"P-B02",tab:"miyakojima",type:"photo",section:"写真",priority:"required",title:"波打ち際を歩く二人",desc:"裸足で波打ち際を歩く二人を横から。動きのある自然な瞬間。足元に波が寄せている状態。"},
+  {id:"P-B03",tab:"miyakojima",type:"photo",section:"写真",priority:"required",title:"手をつなぐクローズアップ（指輪）",desc:"手と指輪にフォーカスした写真。海をバックにボケ感を活かす。"},
+  {id:"P-B04",tab:"miyakojima",type:"photo",section:"写真",priority:"required",title:"額を合わせる二人のアップ",desc:"おでこを合わせた二人の表情のクローズアップ。目を閉じた穏やかな表情。"},
+  {id:"P-B05",tab:"miyakojima",type:"photo",section:"写真",priority:"recommended",title:"ベールが風になびくショット",desc:"風でベールが大きくなびいている瞬間を捉える。ドラマチックな構図。"},
+  {id:"P-B06",tab:"miyakojima",type:"photo",section:"写真",priority:"recommended",title:"ドレスの裾と波",desc:"ドレスの裾に波が触れている瞬間のクローズアップ。ローアングルから。"},
+  {id:"P-B07",tab:"miyakojima",type:"photo",section:"写真",priority:"recommended",title:"新郎が新婦を抱き上げるショット",desc:"海を背景に抱き上げている瞬間。複数テイクの中から最も自然な表情のものを選ぶ。"},
+  {id:"P-B08",tab:"miyakojima",type:"photo",section:"写真",priority:"recommended",title:"砂浜に座るリラックスショット",desc:"波打ち際に座った自然体の二人。引きの全身と寄りのバストアップの両方。"},
+  {id:"P-B09",tab:"miyakojima",type:"photo",section:"写真",priority:"required",title:"シルエットショット（夕陽バック）",desc:"夕陽を背にした完全シルエットの写真。最もドラマチックな一枚。手をつないだ構図。"},
+  {id:"P-B10",tab:"miyakojima",type:"photo",section:"写真",priority:"required",title:"夕陽に照らされるポートレート",desc:"ゴールデンアワーの光で照らされた二人のバストアップポートレート。暖色の光が肌に当たる構図。"},
+  {id:"P-B11",tab:"miyakojima",type:"photo",section:"写真",priority:"recommended",title:"夕焼けの中を歩く二人（引き）",desc:"夕焼け空をバックに遠くから撮影。映画のワンシーンのような一枚。"},
+  {id:"P-B12",tab:"miyakojima",type:"photo",section:"写真",priority:"required",title:"カメラ目線の正統派ポートレート",desc:"二人がカメラを見つめる正面からの記念写真的ショット。ビーチをバックに。"},
+  {id:"P-B13",tab:"miyakojima",type:"photo",section:"写真",priority:"recommended",title:"新婦のソロポートレート",desc:"ドレス姿の新婦のソロ写真。全身と上半身の両方。海風でドレスがなびく状態。"},
+  {id:"P-B14",tab:"miyakojima",type:"photo",section:"写真",priority:"optional",title:"新郎のソロポートレート",desc:"タキシード姿の新郎のソロ写真。海を背景に。"},
+  {id:"P-B15",tab:"miyakojima",type:"photo",section:"写真",priority:"recommended",title:"ブーケを持つ新婦の手元",desc:"ブーケの花と海の青のコントラストを意識した手元のクローズアップ。"},
+  {id:"P-B16",tab:"miyakojima",type:"photo",section:"写真",priority:"recommended",title:"マジックアワーの二人（残照）",desc:"日没直後の紫〜ピンクの空の下での二人のポートレート。最も空の色が美しい時間帯。"},
+  {id:"P-B17",tab:"miyakojima",type:"photo",section:"写真",priority:"optional",title:"水しぶきを上げる二人",desc:"波打ち際で水しぶきが上がった瞬間を高速シャッターで捉える。動きのある楽しい一枚。"},
+  {id:"P-B18",tab:"miyakojima",type:"photo",section:"写真",priority:"recommended",title:"後ろ姿のツーショット（水平線）",desc:"手をつないで水平線を見つめる後ろ姿。広大な海と空の中に二人だけの世界。"},
+  {id:"P-B19",tab:"miyakojima",type:"photo",section:"写真",priority:"optional",title:"ドレスのディテールショット",desc:"ドレスのレース・ボタン・ビーズなどを超クローズアップで。物撮り的な一枚。"},
+];
+
+// --- 状態管理 ---
+const STORAGE_KEY = 'wedding_shot_checklist_v1';
+let checkedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+let currentTab = 'myomotoji';
+let currentFilter = 'all';
+
+const HERO_DATA = {
+  myomotoji: {
+    img: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=800&q=80&auto=format&fit=crop',
+    label: 'MYOMOTOJI — KAMAKURA'
+  },
+  miyakojima: {
+    img: 'https://images.unsplash.com/photo-1544717304-14d94551b7dc?w=800&q=80&auto=format&fit=crop',
+    label: 'MIYAKOJIMA — OKINAWA'
+  }
+};
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...checkedIds]));
+}
+
+// --- UI ---
+const container = document.getElementById('shotsContainer');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+const statsBar = document.getElementById('statsBar');
+const toastEl = document.getElementById('toast');
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 1800);
+}
+
+function updateProgress() {
+  const total = SHOTS.length;
+  const done = checkedIds.size;
+  const pct = Math.round((done / total) * 100);
+  progressFill.style.width = pct + '%';
+  progressText.textContent = done + ' / ' + total + ' 完了（' + pct + '%）';
+}
+
+function updateStats() {
+  const tabShots = SHOTS.filter(s => s.tab === currentTab);
+  const tabDone = tabShots.filter(s => checkedIds.has(s.id)).length;
+  const videos = tabShots.filter(s => s.type === 'video');
+  const photos = tabShots.filter(s => s.type === 'photo');
+  const videoDone = videos.filter(s => checkedIds.has(s.id)).length;
+  const photoDone = photos.filter(s => checkedIds.has(s.id)).length;
+  const req = tabShots.filter(s => s.priority === 'required');
+  const reqDone = req.filter(s => checkedIds.has(s.id)).length;
+
+  statsBar.innerHTML =
+    '<div class="stat-item">全体 <span>' + tabDone + '/' + tabShots.length + '</span></div>' +
+    '<div class="stat-item">動画 <span>' + videoDone + '/' + videos.length + '</span></div>' +
+    '<div class="stat-item">写真 <span>' + photoDone + '/' + photos.length + '</span></div>' +
+    '<div class="stat-item">必須 <span>' + reqDone + '/' + req.length + '</span></div>';
+}
+
+function priorityLabel(p) {
+  if (p === 'required') return '必須';
+  if (p === 'recommended') return '推奨';
+  return 'あれば';
+}
+
+function priorityClass(p) {
+  if (p === 'required') return 'badge-required';
+  if (p === 'recommended') return 'badge-recommended';
+  return 'badge-optional';
+}
+
+function filterShots(shots) {
+  return shots.filter(s => {
+    if (currentFilter === 'unchecked') return !checkedIds.has(s.id);
+    if (currentFilter === 'required') return s.priority === 'required';
+    if (currentFilter === 'recommended') return s.priority === 'recommended';
+    if (currentFilter === 'optional') return s.priority === 'optional';
+    if (currentFilter === 'video') return s.type === 'video';
+    if (currentFilter === 'photo') return s.type === 'photo';
+    return true;
+  });
+}
+
+function render() {
+  const tabShots = SHOTS.filter(s => s.tab === currentTab);
+  const filtered = filterShots(tabShots);
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty-state">該当するカットがありません</div>';
+    updateProgress();
+    updateStats();
+    return;
+  }
+
+  const sections = [];
+  const sectionOrder = [];
+  filtered.forEach(s => {
+    if (!sections[s.section]) {
+      sections[s.section] = [];
+      sectionOrder.push(s.section);
+    }
+    sections[s.section].push(s);
+  });
+
+  const dividerSvg = '<div class="section-divider"><svg viewBox="0 0 80 16" fill="none"><path d="M10 8 C20 8, 25 4, 40 4 C55 4, 60 8, 70 8" stroke="#C9A96E" stroke-width="0.8"/><circle cx="40" cy="4" r="1.5" fill="#D4A0A0"/></svg></div>';
+
+  let html = '';
+  sectionOrder.forEach((sec, i) => {
+    if (i > 0) html += dividerSvg;
+    html += '<div class="section-title">' + sec + '</div>';
+    sections[sec].forEach(s => {
+      const checked = checkedIds.has(s.id);
+      html += '<div class="shot-card' + (checked ? ' checked' : '') + '" data-id="' + s.id + '">';
+      html += '<div class="shot-header">';
+      html += '<div class="checkbox-custom"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="4 12 10 18 20 6"/></svg></div>';
+      html += '<div class="shot-info">';
+      html += '<div class="shot-title">' + s.title + '</div>';
+      html += '<div class="shot-meta">';
+      html += '<span class="shot-id">' + s.id + '</span>';
+      html += '<span class="badge ' + (s.type === 'video' ? 'badge-video' : 'badge-photo') + '">' + (s.type === 'video' ? '動画' : '写真') + '</span>';
+      html += '<span class="badge ' + priorityClass(s.priority) + '">' + priorityLabel(s.priority) + '</span>';
+      if (s.fps) html += '<span class="badge badge-fps">' + s.fps + 'fps</span>';
+      html += '</div></div>';
+      html += '<button class="expand-btn" data-expand="' + s.id + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>';
+      html += '</div>';
+      html += '<div class="shot-detail" id="detail-' + s.id + '"><div class="shot-detail-inner">' + s.desc + '</div></div>';
+      html += '</div>';
+    });
+  });
+
+  container.innerHTML = html;
+  updateProgress();
+  updateStats();
+}
+
+// --- イベント ---
+container.addEventListener('click', e => {
+  const expandBtn = e.target.closest('.expand-btn');
+  if (expandBtn) {
+    e.stopPropagation();
+    const id = expandBtn.dataset.expand;
+    const detail = document.getElementById('detail-' + id);
+    const isOpen = detail.classList.contains('open');
+    detail.classList.toggle('open');
+    expandBtn.classList.toggle('open');
+    return;
+  }
+
+  const header = e.target.closest('.shot-header');
+  if (header) {
+    const card = header.closest('.shot-card');
+    const id = card.dataset.id;
+    if (checkedIds.has(id)) {
+      checkedIds.delete(id);
+      card.classList.remove('checked');
+    } else {
+      checkedIds.add(id);
+      card.classList.add('checked');
+      showToast('✓ 撮影済み');
+    }
+    save();
+    updateProgress();
+    updateStats();
+  }
+});
+
+function updateHero() {
+  const hero = HERO_DATA[currentTab];
+  const img = document.getElementById('heroImg');
+  const label = document.getElementById('heroLabel');
+  img.style.opacity = '0';
+  setTimeout(() => {
+    img.src = hero.img;
+    label.textContent = hero.label;
+    img.onload = () => { img.style.opacity = '1'; };
+  }, 300);
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    updateHero();
+    render();
+  });
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('すべてのチェックをリセットしますか？')) {
+    checkedIds.clear();
+    save();
+    render();
+    showToast('リセットしました');
+  }
+});
+
+// 初期描画
+render();
+</script>
+</body>
+</html>
